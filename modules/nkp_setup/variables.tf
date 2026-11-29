@@ -58,5 +58,5 @@ variable "ad_bind_password" {
 }
 
 variable "ad_ip" {
-  type      = string
+  type = string
 }
