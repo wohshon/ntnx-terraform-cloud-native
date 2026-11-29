@@ -334,7 +334,7 @@ provisioner "shell" {
 
     "sudo apt-get update",
     "sudo apt-get upgrade -y",
-    "sudo apt-get install -y git curl wget gpg bash-completion ca-certificates kubectx sshpass cifs-util python3-venv python3-pip",
+    "sudo apt-get install -y git curl wget gpg bash-completion ca-certificates kubectx sshpass cifs-utils python3-venv python3-pip",
     
     "echo '--- SETUP PYTHON PACKAGES FOR NTNX ---'",
     "python3 -m venv ~/.ntnx-venv",
@@ -344,7 +344,6 @@ provisioner "shell" {
     "pip install ntnx-clustermgmt-py-client",
     "pip install ntnx-networking-py-client",
     "pip install ntnx-volumes-py-client",
-    "pip install install requests urllib3",
     "pip install requests urllib3",
 
     "echo '--- INSTALLING HELM ---'",
