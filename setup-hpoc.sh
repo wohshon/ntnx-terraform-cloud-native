@@ -2,12 +2,12 @@
 set -e
 
 # load variables , commonly used ones are here except sensitive ones
-export PE_CLUSTER_NAME="RNO-SPOC007-3"
-export PRIMARY_SUBNET_PREFIX="10.8.50"
+export PE_CLUSTER_NAME="RNO-POC018"
+export PRIMARY_SUBNET_PREFIX="10.8.73"
 # run mgmt.sh?
 export INSTALL_NKP_MGMT_CLUSTER=true
 export DEPLOY_NAI=true
-export DEPLOY_GITLAB=true
+export DEPLOY_GITLAB=false
 # clean up current state and workspace if true
 export DESTRUCTIVE_MODE=true
 export APPLY_TERRAFORM=true
@@ -260,10 +260,11 @@ terraform fmt -recursive
 terraform validate
 
 if [ "$DESTRUCTIVE_MODE" = true ]; then
-    echo "Destructive mode is enabled. Destroying existing resources..."
+   echo "Destructive mode is enabled. Destroying existing resources..."
    terraform workspace select default
    # || true ensures the script doesn't crash if the workspace doesn't exist yet
    terraform workspace delete -force $PE_CLUSTER_NAME || true 
+   rm -rf terraform.tfstate.d/*
    terraform workspace new $PE_CLUSTER_NAME
 
    # Remove old ssh key gracefully
