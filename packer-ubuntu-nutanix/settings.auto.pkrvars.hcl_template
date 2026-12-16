@@ -8,5 +8,5 @@ source_image     = "_PACKER_VM_SOURCE_IMAGE_"
 # for identifying path name to download bundles
 # remote file server uses version number to identify bundle locations
 nkp_version     = "_NKP_VERSION_BUILD_._NKP_VERSION_PATCH_"
+# purpose is to point to ths file server endpoint e,g, http://10.42.194.11/users/wohshon/nkp_${var.nkp_dir_version}
 nkp_dir_version = "_PACKER_NKP_VERSION_FOR_PATH_"
-nkp_download_path = "_PACKER_NKP_DOWNLOAD_PATH_"

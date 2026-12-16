@@ -2,8 +2,8 @@
 set -e
 
 # load variables , commonly used ones are here except sensitive ones
-export PE_CLUSTER_NAME="RNO-POC018"
-export PRIMARY_SUBNET_PREFIX="10.8.73"
+export PE_CLUSTER_NAME="PHX-POC300"
+export PRIMARY_SUBNET_PREFIX="10.38.72"
 # run mgmt.sh?
 export INSTALL_NKP_MGMT_CLUSTER=true
 export DEPLOY_NAI=true
@@ -167,7 +167,6 @@ for FILE in "${TARGET_FILES[@]}"; do
             -e "s|_CVM_USER_|${CVM_USER}|g" \
             -e "s|_PACKER_VM_SOURCE_IMAGE_|${PACKER_VM_SOURCE_IMAGE}|g" \
             -e "s|_PACKER_NKP_VERSION_FOR_PATH_|${PACKER_NKP_VERSION_FOR_PATH}|g" \
-            -e "s|_PACKER_NKP_DOWNLOAD_PATH_|${PACKER_NKP_DOWNLOAD_PATH}|g" \
             -e "s|_VM_USER_PASSWORD_|${VM_USER_PASSWORD}|g" \
             -e "s|_VM_USER_PWD_HASH_|${VM_USER_PWD_HASH}|g" \
             -e "s|_VM_USER_|${VM_USER}|g" \
@@ -265,6 +264,7 @@ if [ "$DESTRUCTIVE_MODE" = true ]; then
    # || true ensures the script doesn't crash if the workspace doesn't exist yet
    terraform workspace delete -force $PE_CLUSTER_NAME || true 
    rm -rf terraform.tfstate.d/*
+   rm terraform.log || true
    terraform workspace new $PE_CLUSTER_NAME
 
    # Remove old ssh key gracefully
