@@ -11,7 +11,7 @@ autoinstall:
     hostname: ubuntu-pro-bastion
     username: _VM_USER_
     # Linux SHA-512 crypt hash.
-    # openssl passwd -6 "YourNewPasswordHere"    
+    # openssl passwd -6 "YourNewPasswordHere"
     password: "_VM_USER_PWD_HASH_"
 
   storage:

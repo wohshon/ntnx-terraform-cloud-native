@@ -27,9 +27,8 @@ cat << VARS_YML > ${bastion_working_dir}/ad_vars.yml
 ad_groups:
 %{for group_name, config in nkp_ad_groups~}
   "${group_name}":
-%{for m in concat(config.users, config.groups)~}
-- "
-${m}"
+%{for m in concat(coalesce(config.users, []), coalesce(config.groups, []))~}
+    - "${m}"
 %{endfor~}
 %{endfor~}
 VARS_YML
@@ -37,31 +36,30 @@ VARS_YML
 echo "Generating Ansible Playbook..."
 cat << 'PLAYBOOK' > ${bastion_working_dir}/ad_config.yml
 ---
-- name: Configure AD Users and Groups
-  hosts: domain_controllers
+- name: Configure AD Users and Groups hosts: domain_controllers
   gather_facts: no
   vars_files:
-- ad_vars.yml
+    - ad_vars.yml
   tasks:
-- name: Create nkp-svc user and add to Administrators
+    - name: Create nkp-svc user and add to Administrators
       microsoft.ad.user:
         name: nkp-svc
         password: "Passw0rd1234_"
         state: present
         groups:
           add:
-- Administrators
+            - Administrators
         password_never_expires: yes
         user_cannot_change_password: yes
 
-- name: Create AD groups dynamically
+    - name: Create AD groups dynamically
       microsoft.ad.group:
         name: "{{ item.key }}"
         scope: global
         state: present
       loop: "{{ ad_groups | dict2items }}"
 
-- name: Add members to AD groups dynamically
+    - name: Add members to AD groups dynamically
       microsoft.ad.group:
         name: "{{ item.key }}"
         members:

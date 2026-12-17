@@ -1,7 +1,30 @@
 resource "terraform_data" "bastion_ad_config" {
   provisioner "local-exec" {
-    command = <<EOT
-ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null wohshon@${var.bastion_ip} << 'EOF'
+    interpreter = ["/bin/bash", "-c"]
+    command = <<-EOT
+      set -o pipefail
+
+      BASTION_HOST="${var.bastion_ip}"
+      BASTION_USER="wohshon"
+      MAX_ATTEMPTS=60
+      SLEEP_SECONDS=5
+
+      echo "Waiting for SSH connectivity to bastion $BASTION_HOST..."
+      for ((i=1; i<=MAX_ATTEMPTS; i++)); do
+        if ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+          "$BASTION_USER@$BASTION_HOST" "true" 2>/dev/null; then
+          echo "Bastion $BASTION_HOST is reachable (attempt $i)."
+          break
+        fi
+        if [ "$i" -eq "$MAX_ATTEMPTS" ]; then
+          echo "Timed out waiting for SSH to $BASTION_HOST after $((MAX_ATTEMPTS * SLEEP_SECONDS))s." >&2
+          exit 1
+        fi
+        sleep "$SLEEP_SECONDS"
+      done
+
+      ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$BASTION_USER@$BASTION_HOST" << 'EOF'
 set -e
 
 echo "Installing Ansible and WinRM dependencies..."
@@ -77,6 +100,6 @@ ansible-playbook -i ${var.bastion_working_dir}/ad_inventory.ini ${var.bastion_wo
 
 echo "Active Directory configuration complete!"
 EOF
-EOT
+    EOT
 }
 }

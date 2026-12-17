@@ -1,5 +1,6 @@
 read -r -p "Prism Central FQDN or IP: " PC
-read -r -p "Prism Central username: " USER
+read -r -p "Prism Central username [admin]: " USER
+USER="${USER:-admin}"
 read -r -s -p "Password: " PASS
 echo
 
@@ -40,28 +41,23 @@ for GROUP in administrators users; do
         exit 1
     fi
 
-    echo "Found $GROUP — ETag retrieved."
-    read -r -p "Delete $GROUP? Type DELETE: " CONFIRM
+    echo "Found $GROUP — ETag retrieved. Deleting..."
 
-    if [ "$CONFIRM" = "DELETE" ]; then
-        RESULT=$(mktemp)
+    RESULT=$(mktemp)
 
-        STATUS=$(curl -skS -u "$USER:$PASS" -X DELETE \
-          -H "If-Match: $ETAG" \
-          -H "Ntnx-Request-Id: $(date +%s)-$RANDOM" \
-          -w "%{http_code}" \
-          -o "$RESULT" \
-          "$API/$ID")
+    STATUS=$(curl -skS -u "$USER:$PASS" -X DELETE \
+      -H "If-Match: $ETAG" \
+      -H "Ntnx-Request-Id: $(date +%s)-$RANDOM" \
+      -w "%{http_code}" \
+      -o "$RESULT" \
+      "$API/$ID")
 
-        if [[ "$STATUS" == 2* ]]; then
-            echo "Removed: $GROUP"
-        else
-            echo "Failed: $GROUP — HTTP $STATUS"
-            cat "$RESULT"
-        fi
-
-        rm -f "$RESULT"
+    if [[ "$STATUS" == 2* ]]; then
+        echo "Removed: $GROUP"
     else
-        echo "Skipped: $GROUP"
+        echo "Failed: $GROUP — HTTP $STATUS"
+        cat "$RESULT"
     fi
+
+    rm -f "$RESULT"
 done

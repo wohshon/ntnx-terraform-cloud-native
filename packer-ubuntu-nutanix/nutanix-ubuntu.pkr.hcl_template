@@ -91,7 +91,7 @@ source "nutanix" "ubuntu-server" {
   shutdown_timeout = "2m"
   ssh_username = "_VM_USER_"
   ssh_password = "_VM_USER_PASSWORD_"
-  ssh_timeout  = "30m"
+  ssh_timeout  = "100m"
   ssh_handshake_attempts = 500
 }
 
@@ -146,7 +146,7 @@ source "nutanix" "bastion" {
   shutdown_timeout = "2m"
   ssh_username = "_VM_USER_"
   ssh_password = "_VM_USER_PASSWORD_"
-  ssh_timeout  = "30m"
+  ssh_timeout  = "120m"
   ssh_handshake_attempts = 500
 }
 
@@ -266,7 +266,7 @@ provisioner "shell" {
       "echo '--- 5. FINAL CLEANUP ---'",
       "cd /opt/harbor && sudo docker compose stop",
       "sudo sed -i '/_PRIVATE_REGISTRY_NAME_/d' /etc/hosts",
-      "rm -f /tmp/harbor-offline-installer-v2.10.0.tgz",
+      "rm -f /tmp/harbor-offline-installer-*.tgz",
       "sudo hostname registry",
       "sync && sleep 5"
     ]
@@ -373,10 +373,6 @@ provisioner "shell" {
     "sudo chmod +x /usr/local/bin/k9s",
 
     "echo '--- INSTALLING NKP ---'",
-    # Note: Using strip-components if the tarball has a nested folder
-    # simplify the path
-    #"curl -fSL _HOSTING_URL_/_PACKER_NKP_DOWNLOAD_PATH__${var.nkp_dir_version}/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin --strip-components=1 */nkp || curl -fSL http://10.42.194.11/users/wohshon/nkp_${var.nkp_dir_version}/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin nkp",    "sudo chmod +x /usr/local/bin/nkp",
-    #_HOSTING_URL_/_NKP_HOSTING_PATH_
     "curl -fSL _HOSTING_URL_/_NKP_HOSTING_PATH_/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin --strip-components=1 */nkp || curl -fSL _HOSTING_URL_/_NKP_HOSTING_PATH_/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin nkp",    "sudo chmod +x /usr/local/bin/nkp",
     "echo '--- INSTALLING KUSTOMIZE ---'",
     # Download and run the official install script to the current directory
