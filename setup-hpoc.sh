@@ -233,6 +233,7 @@ for FILE in "${TARGET_FILES[@]}"; do
             -e "s|_NAI_VCPU_COUNT_|${NAI_VCPU_COUNT}|g" \
             -e "s|_NAI_MEMORY_SIZE_|${NAI_MEMORY_SIZE}|g" \
             -e "s|_PROJECT_NAME_|${PROJECT_NAME}|g" \
+            -e "s|_SLACK_WEBHOOK_URL_|${SLACK_WEBHOOK_URL}|g" \
             -e "s|_SELF_SERVICE_STORAGE_CONTAINER_NAME_|${SELF_SERVICE_STORAGE_CONTAINER_NAME}|g" \
              "$FILE" > "$FILE.tmp" && mv "$FILE.tmp" "$FILE"
     else

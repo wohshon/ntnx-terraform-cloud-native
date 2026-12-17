@@ -57,7 +57,7 @@ nkp_version                      = "_NKP_VERSION_BUILD_._NKP_VERSION_PATCH_"
 nkp_version_major                = "_NKP_VERSION_BUILD_"
 bastion_env                      = "hpoc"
 bastion_bundle_download_url      = "_HOSTING_URL_/_NKP_HOSTING_PATH_"
-slack_webhook_url                = "https://hooks.slack.com/triggers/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"
+slack_webhook_url                = "_SLACK_WEBHOOK_URL_"
 run_mgmt_script                  = _INSTALL_NKP_MGMT_CLUSTER_
 # terraform apply -var="deploy_gitlab=true" if need to run later
 deploy_gitlab                   = _DEPLOY_GITLAB_
@@ -68,12 +68,8 @@ nkp_mgmt_cluster_name           = "_NKP_MGMT_CLUSTER_NAME_"
 nkp_workspace_name              = "_NKP_WORKSPACE_NAME_"
 nkp_workspace_namespace         = "_NKP_WORKSPACE_NAMESPACE_"
 ad_bind_password                = "_AD_BIND_PASSWORD_"
-# both are for 2.19, one more secured
-nkp_ubuntu_image_name           = "nkp-ubuntu-24.04-release-cis-1.36.2-20261014170313.qcow2"
+nkp_ubuntu_image_name           = "_NKP_UBUNTU_IMAGE_NAME_"
 nkp_ubuntu_image_download_url="_HOSTING_URL_/_NKP_UBUNTU_IMAGE_DOWNLOAD_URL_PATH_/_NKP_UBUNTU_IMAGE_NAME_"
-# with STIG FIPS
-# nkp_ubuntu_image_name           = "nkp-ubuntu-22.04-release-cis-stig-fips-gpu-1.36.2-20261015003556.qcow2"
-# nkp_ubuntu_image_download_url   = "_HOSTING_URL_/users/wohshon/nkp_219/nkp-ubuntu-22.04-release-cis-stig-fips-gpu-1.36.2-20261015003556.qcow2"
 bastion_ubuntu_image_name           = "_PACKER_VM_SOURCE_IMAGE_"
 bastion_ubuntu_image_download_url   = "_HOSTING_URL_/_OS_DOWNLOAD_PATH_/_PACKER_VM_SOURCE_IMAGE_"
 
