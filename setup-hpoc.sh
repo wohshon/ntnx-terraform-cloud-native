@@ -226,6 +226,7 @@ for FILE in "${TARGET_FILES[@]}"; do
             -e "s|_NKP_UBUNTU_IMAGE_NAME_|${NKP_UBUNTU_IMAGE_NAME}|g" \
             -e "s|_NKP_UBUNTU_IMAGE_DOWNLOAD_URL_PATH_|${NKP_UBUNTU_IMAGE_DOWNLOAD_URL_PATH}|g" \
             -e "s|_OS_DOWNLOAD_PATH_|${OS_DOWNLOAD_PATH}|g" \
+            -e "s|_NAI_BUNDLE_DIRECT_DOWNLOAD_URL_|${NAI_BUNDLE_DIRECT_DOWNLOAD_URL}|g" \
             -e "s|_NAI_BUNDLE_DOWNLOAD_URL_|${NAI_BUNDLE_DOWNLOAD_URL}|g" \
             -e "s|_NAI_BUNDLE_NAME_|${NAI_BUNDLE_NAME}|g" \
             -e "s|_NAI_HELM_CHART_NAME_|${NAI_HELM_CHART_NAME}|g" \
