@@ -46,9 +46,10 @@ exec > ${bastion_working_dir}/nai_prep.log 2>&1
   curl -Lo $NAI_HELM --retry 10 --retry-delay 5 "${nai_helm_chart_download_url}"
 
   echo "Downloading NAI Bundle ($NAI_BUNDLE)..."
-  #curl -Lo $NAI_BUNDLE --retry 10 --retry-delay 5 "${nai_bundle_download_url}"
+  curl -Lo $NAI_BUNDLE --retry 10 --retry-delay 5 "${nai_bundle_download_url}"
   # kept getting dropped, trying this
-  curl -L -C - --retry 15 --retry-delay 5 --retry-max-time 0 --retry-all-errors --keepalive-time 60 -o "$NAI_BUNDLE" "${nai_bundle_download_url}"
+  #echo ${nai_bundle_download_url}
+  #curl -L -C - --retry 15 --retry-delay 5 --retry-max-time 0 --retry-all-errors --keepalive-time 60 -o "$NAI_BUNDLE" "${nai_bundle_download_url}"
   # ----------------------------------------------------
   # STEP 3: WAIT FOR HARBOR REGISTRY TO BE READY
   # ----------------------------------------------------
@@ -78,16 +79,17 @@ exec > ${bastion_working_dir}/nai_prep.log 2>&1
   tar -xvf $NAI_HELM -C helm_extracted
   cd helm_extracted
 
-  helm push gateway-crds-helm-v1.8.1.tgz oci://${private_registry_name}/nai
-  helm push gateway-helm-v1.8.1.tgz oci://${private_registry_name}/nai
-  helm push kserve-crd-v0.19.0.tgz oci://${private_registry_name}/nai
-  helm push kserve-resources-v0.19.0.tgz oci://${private_registry_name}/nai
-  helm push kserve-llmisvc-crd-v0.19.0.tgz oci://${private_registry_name}/nai
-  helm push kserve-llmisvc-resources-v0.19.0.tgz oci://${private_registry_name}/nai
-  helm push opentelemetry-operator-0.114.1.tgz oci://${private_registry_name}/nai
-  helm push lws-0.8.0.tgz oci://registry.ntnxlab.local/nai
-  helm push nai-core-2.8.1.tgz oci://${private_registry_name}/nai
-  helm push nai-operators-2.8.1.tgz oci://${private_registry_name}/nai
+  helm push gateway-crds-helm-v1.10.0.tgz oci://registry.ntnxlab.local/nai
+  helm push gateway-helm-v1.10.0.tgz oci://registry.ntnxlab.local/nai
+  helm push kserve-crd-v0.19.0.tgz oci://registry.ntnxlab.local/nai
+  helm push kserve-llmisvc-crd-v0.19.0.tgz oci://registry.ntnxlab.local/nai
+  helm push kserve-llmisvc-resources-v0.19.0.tgz oci://registry.ntnxlab.local/nai
+  helm push kserve-resources-v0.19.0.tgz oci://registry.ntnxlab.local/nai
+  helm push lws-0.10.0.tgz oci://registry.ntnxlab.local/nai
+  helm push nai-core-2.9.0.tgz oci://registry.ntnxlab.local/nai
+  helm push nai-operators-2.9.0.tgz oci://registry.ntnxlab.local/nai
+  helm push opentelemetry-operator-0.114.1.tgz oci://registry.ntnxlab.local/nai
+
 
   # Return to the NAI dir for the image push
   cd $NAI_DIR
