@@ -46,8 +46,9 @@ exec > ${bastion_working_dir}/nai_prep.log 2>&1
   curl -Lo $NAI_HELM --retry 10 --retry-delay 5 "${nai_helm_chart_download_url}"
 
   echo "Downloading NAI Bundle ($NAI_BUNDLE)..."
-  curl -Lo $NAI_BUNDLE --retry 10 --retry-delay 5 "${nai_bundle_download_url}"
-
+  #curl -Lo $NAI_BUNDLE --retry 10 --retry-delay 5 "${nai_bundle_download_url}"
+  # kept getting dropped, trying this
+  curl -L -C - --retry 15 --retry-delay 5 --retry-max-time 0 --retry-all-errors --keepalive-time 60 -o "$NAI_BUNDLE" "${nai_bundle_download_url}"
   # ----------------------------------------------------
   # STEP 3: WAIT FOR HARBOR REGISTRY TO BE READY
   # ----------------------------------------------------
