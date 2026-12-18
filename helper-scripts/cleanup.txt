@@ -1,3 +1,9 @@
+
+curl -sk -u 'admin:nx2Tech647!' \
+  "https://10.38.72.7:9440/api/multidomain/v4.4.b1/config/projects"
+
+
+
 read -r -p "Prism Central FQDN or IP: " PC
 read -r -p "Prism Central username: " USER
 read -r -s -p "Password: " PASS
