@@ -77,7 +77,10 @@ bastion_ubuntu_image_download_url   = "_HOSTING_URL_/_OS_DOWNLOAD_PATH_/_PACKER_
 # --- NAI Setup Variables ---
 nai_bundle_name               ="_NAI_BUNDLE_NAME_"
 nai_helm_chart_tar               ="_NAI_HELM_CHART_NAME_"
-nai_bundle_download_url         = "_HOSTING_URL_/_NAI_BUNDLE_DOWNLOAD_URL_/_NAI_BUNDLE_NAME_"
+
+#nai_bundle_download_url         = "_HOSTING_URL_/_NAI_BUNDLE_DOWNLOAD_URL_/_NAI_BUNDLE_NAME_"
+# i am downloading from the portal because fs not working
+nai_bundle_download_url         = "_NAI_BUNDLE_DIRECT_DOWNLOAD_URL_"
 nai_helm_chart_download_url     = "_HOSTING_URL_/_NAI_BUNDLE_DOWNLOAD_URL_/_NAI_HELM_CHART_NAME_"
 nai_worker_node_count           = "_NAI_WORKER_NODE_COUNT_"
 
