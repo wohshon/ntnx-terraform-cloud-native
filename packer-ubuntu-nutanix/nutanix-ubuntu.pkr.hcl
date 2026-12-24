@@ -77,18 +77,25 @@ source "nutanix" "ubuntu-server" {
     "<f10>"
   ]
 
-  cd_label = "cidata"
+cd_label = "cidata"
   cd_content = {
     "/meta-data" = ""
-    "/user-data" = file("./http/user-data")
+    "/user-data" = templatefile("./http/user-data.pkrtpl.hcl", {
+      vm_user           = var.vm_user
+      vm_user_pwd_hash  = var.vm_user_pwd_hash
+      allow_ssh_pw_auth = var.allow_ssh_pw_auth
+      ssh_public_key    = var.ssh_public_generic_key
+      root_passwd       = var.root_passwd
+    })
   }
 
-  shutdown_command  = "echo '_VM_USER_PASSWORD_' | sudo -S shutdown -P now"
-  shutdown_timeout = "2m"
-  ssh_username = "_VM_USER_"
-  ssh_password = "_VM_USER_PASSWORD_"
-  ssh_timeout  = "100m"
+  shutdown_command       = "echo '${var.vm_user_password}' | sudo -S shutdown -P now"
+  shutdown_timeout       = "2m"
+  ssh_username           = var.vm_user
+  ssh_password           = var.vm_user_password
+  ssh_timeout            = "100m"
   ssh_handshake_attempts = 500
+
 }
 
 # --- SOURCE 2: BASTION (Custom Size) ---
@@ -131,17 +138,23 @@ source "nutanix" "bastion" {
     "<f10>"
   ]
 
-  cd_label = "cidata"
+cd_label = "cidata"
   cd_content = {
     "/meta-data" = ""
-    "/user-data" = file("./http/user-data")
+    "/user-data" = templatefile("./http/user-data.pkrtpl.hcl", {
+      vm_user           = var.vm_user
+      vm_user_pwd_hash  = var.vm_user_pwd_hash
+      allow_ssh_pw_auth = var.allow_ssh_pw_auth
+      ssh_public_key    = var.ssh_public_generic_key
+      root_passwd       = var.root_passwd
+    })
   }
 
-  shutdown_command = "echo '_VM_USER_PASSWORD_' | sudo -S shutdown -P now"
-  shutdown_timeout = "2m"
-  ssh_username = "_VM_USER_"
-  ssh_password = "_VM_USER_PASSWORD_"
-  ssh_timeout  = "120m"
+  shutdown_command       = "echo '${var.vm_user_password}' | sudo -S shutdown -P now"
+  shutdown_timeout       = "2m"
+  ssh_username           = var.vm_user
+  ssh_password           = var.vm_user_password
+  ssh_timeout            = "120m"
   ssh_handshake_attempts = 500
 }
 
@@ -155,18 +168,21 @@ build {
     image_name = "harbor-registry-prod-${local.timestamp}"
   }
 
-  provisioner "file" {
-    sources     = ["../_SSH_KEY_PUBLIC_REGISTRY_VM_PATH_/_SSH_KEY_PUBLIC_REGISTRY_VM_FILE_", "../_SSH_KEY_PRIVATE_REGISTRY_VM_PATH_/_SSH_KEY_PRIVATE_REGISTRY_VM_FILE_"]
+provisioner "file" {
+    sources = [
+      "../${var.ssh_key_public_registry_vm_path}/${var.ssh_key_public_registry_vm_file}",
+      "../${var.ssh_key_private_registry_vm_path}/${var.ssh_key_private_registry_vm_file}"
+    ]
     destination = "/tmp/"
   }
 
   provisioner "file" {
-    source      = "../_TLS_KEY_PUBLIC_REGISTRY_VM_PATH_/_TLS_KEY_PUBLIC_REGISTRY_VM_FILE_"
+    source      = "../${var.tls_key_public_registry_vm_path}/${var.tls_key_public_registry_vm_file}"
     destination = "/tmp/harbor.crt"
   }
 
   provisioner "file" {
-    source      = "../_TLS_KEY_PRIVATE_REGISTRY_VM_PATH_/_TLS_KEY_PRIVATE_REGISTRY_VM_FILE_"
+    source      = "../${var.tls_key_private_registry_vm_path}/${var.tls_key_private_registry_vm_file}"
     destination = "/tmp/harbor.key"
   }
 
@@ -181,8 +197,8 @@ build {
       "echo '--- WAITING FOR CLOUD-INIT TO FINISH ---'",
       "cloud-init status --wait",
 
-      "sudo hostnamectl set-hostname _PRIVATE_REGISTRY_NAME_",
-      "echo '127.0.0.1 _PRIVATE_REGISTRY_NAME_' | sudo tee -a /etc/hosts",
+      "sudo hostnamectl set-hostname ${var.private_registry_name}",
+      "echo '127.0.0.1 ${var.private_registry_name}' | sudo tee -a /etc/hosts",
 
       "echo '--- 1. INSTALL TOOLS & DOCKER ---'",
       "sudo systemctl stop apt-daily.service apt-daily-upgrade.service unattended-upgrades.service || true",
@@ -199,20 +215,20 @@ build {
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get update",
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -o Dpkg::Options::=\"--force-confdef\" -o Dpkg::Options::=\"--force-confold\" docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
 
-      "sudo usermod -aG docker _VM_USER_",
+      "sudo usermod -aG docker ${var.vm_user}",
       "sudo systemctl enable docker",
 
       "echo '--- 2. HARBOR INSTALL ---'",
       "sudo mkdir -p /data/cert",
-      "sudo cp /tmp/harbor.crt /data/cert/_PRIVATE_REGISTRY_NAME_.crt",
-      "sudo mv /tmp/harbor.key /data/cert/_PRIVATE_REGISTRY_NAME_.key",
-      "cd /tmp && wget _PRIVATE_REGISTRY_INSTALLER_DOWNLOAD_URL_",
-      "sudo tar xvzf _PRIVATE_REGISTRY_INSTALLER_BUNDLE_ -C /opt",
+      "sudo cp /tmp/harbor.crt /data/cert/${var.private_registry_name}.crt",
+      "sudo mv /tmp/harbor.key /data/cert/${var.private_registry_name}.key",
+      "cd /tmp && wget ${var.private_registry_installer_download_url}",
+      "sudo tar xvzf ${var.private_registry_installer_bundle} -C /opt",
       "cd /opt/harbor",
       "sudo cp harbor.yml.tmpl harbor.yml",
-      "sudo sed -i 's/hostname: .*/hostname: _PRIVATE_REGISTRY_NAME_/' harbor.yml",
-      "sudo sed -i 's|certificate: /your/certificate/path|certificate: /data/cert/_PRIVATE_REGISTRY_NAME_.crt|' harbor.yml",
-      "sudo sed -i 's|private_key: /your/private/key/path|private_key: /data/cert/_PRIVATE_REGISTRY_NAME_.key|' harbor.yml",
+      "sudo sed -i 's/hostname: .*/hostname: ${var.private_registry_name}/' harbor.yml",
+      "sudo sed -i 's|certificate: /your/certificate/path|certificate: /data/cert/${var.private_registry_name}.crt|' harbor.yml",
+      "sudo sed -i 's|private_key: /your/private/key/path|private_key: /data/cert/${var.private_registry_name}.key|' harbor.yml",
       "sudo -E ./install.sh",
 
       "echo '--- 3. CONFIGURE PROJECT ---'",
@@ -248,14 +264,14 @@ build {
       "sudo update-ca-certificates",
 
       "echo '--- INSTALLING REGISTRY CERT INTO DOCKER TRUST ---'",
-      "sudo mkdir -p /etc/docker/certs.d/_PRIVATE_REGISTRY_NAME_",
-      "sudo mv /tmp/harbor.crt /etc/docker/certs.d/registry.ntnxlab.local/ca.crt",
-      "sudo chmod 644 /etc/docker/certs.d/_PRIVATE_REGISTRY_NAME_/ca.crt",
+      "sudo mkdir -p /etc/docker/certs.d/${var.private_registry_name}",
+      "sudo mv /tmp/harbor.crt /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
+      "sudo chmod 644 /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
       "sudo systemctl restart docker",
 
       "echo '--- 5. FINAL CLEANUP ---'",
       "cd /opt/harbor && sudo docker compose stop",
-      "sudo sed -i '/_PRIVATE_REGISTRY_NAME_/d' /etc/hosts",
+      "sudo sed -i '/${var.private_registry_name}/d' /etc/hosts",
       "rm -f /tmp/harbor-offline-installer-*.tgz",
       "sudo hostname registry",
       "sync && sleep 5"
@@ -272,22 +288,22 @@ build {
   }
 
   provisioner "file" {
-    source      = "../_SSH_KEY_PRIVATE_BASTION_VM_PATH_/_SSH_KEY_PRIVATE_REGISTRY_VM_FILE_"
-    destination = "/tmp/_SSH_KEY_PRIVATE_BASTION_VM_FILE_"
+    source      = "../${var.ssh_key_private_bastion_vm_path}/${var.ssh_key_private_bastion_vm_file}"
+    destination = "/tmp/${var.ssh_key_private_bastion_vm_file}"
   }
 
   provisioner "file" {
-    source      = "../_SSH_KEY_PUBLIC_BASTION_VM_PATH_/_SSH_KEY_PUBLIC_BASTION_VM_FILE_"
-    destination = "/tmp/_SSH_KEY_PUBLIC_BASTION_VM_FILE_"
+    source      = "../${var.ssh_key_public_bastion_vm_path}/${var.ssh_key_public_bastion_vm_file}"
+    destination = "/tmp/${var.ssh_key_public_bastion_vm_file}"
   }
 
   provisioner "file" {
-    sources     = ["../_TLS_KEY_PUBLIC_GITLAB_VM_PATH_/_TLS_KEY_PUBLIC_GITLAB_VM_FILE_"]
+    sources     = ["../${var.tls_key_public_gitlab_vm_path}/${var.tls_key_public_gitlab_vm_file}"]
     destination = "/tmp/"
   }
 
   provisioner "file" {
-    sources     = ["../_TLS_KEY_PUBLIC_REGISTRY_VM_PATH_/_TLS_KEY_PUBLIC_REGISTRY_VM_FILE_"]
+    sources     = ["../${var.tls_key_public_registry_vm_path}/${var.tls_key_public_registry_vm_file}"]
     destination = "/tmp/harbor.crt"
   }
 
@@ -338,7 +354,7 @@ build {
 
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get update",
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -o Dpkg::Options::=\"--force-confdef\" -o Dpkg::Options::=\"--force-confold\" docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
-      "sudo usermod -aG docker _DOCKER_USER_",
+      "sudo usermod -aG docker ${var.vm_user}",
 
       "echo '--- INSTALLING KUBECTL & K9S ---'",
       "K8S_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt)",
@@ -352,7 +368,7 @@ build {
       "sudo chmod +x /usr/local/bin/k9s",
 
       "echo '--- INSTALLING NKP ---'",
-      "curl -fSL _HOSTING_URL_/_NKP_HOSTING_PATH_/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin --strip-components=1 */nkp || curl -fSL _HOSTING_URL_/_NKP_HOSTING_PATH_/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin nkp",
+      "curl -fSL ${var.hosting_url}/${var.nkp_hosting_path}/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin --strip-components=1 */nkp || curl -fSL ${var.hosting_url}/${var.nkp_hosting_path}/nkp_v${var.nkp_version}_linux_amd64.tar.gz | tar -xz -C /usr/local/bin nkp",
       "sudo chmod +x /usr/local/bin/nkp",
 
       "echo '--- INSTALLING KUSTOMIZE ---'",
@@ -360,16 +376,17 @@ build {
       "sudo mv kustomize /usr/local/bin/kustomize",
       "sudo chmod +x /usr/local/bin/kustomize",
 
-      "echo '--- BASHRC FOR _VM_USER_ ---'",
-      "sudo -u _VM_USER_ bash -c 'cat <<\"EOF\" >> _NKP_BASTION_WORKING_DIR_/.bashrc\n\nsource <(kubectl completion bash)\nalias k=kubectl\ncomplete -o default -F __start_kubectl k\n\nalias kx=\"kubectx\"\nalias kn=\"kubens\"\n\n_completion_loader kubectx 2>/dev/null\n_completion_loader kubens 2>/dev/null\ncomplete -F _kube_contexts kx 2>/dev/null\ncomplete -F _kube_namespaces kn 2>/dev/null\nEOF'",
-      "sudo chmod 700 _NKP_BASTION_WORKING_DIR_/.ssh",
-      "cat /tmp/id_ed25519.pub | sudo -u _VM_USER_ tee -a _NKP_BASTION_WORKING_DIR_/.ssh/authorized_keys > /dev/null",
-      "sudo mv /tmp/_SSH_KEY_PRIVATE_BASTION_VM_FILE_ _NKP_BASTION_WORKING_DIR_/.ssh/_SSH_KEY_PRIVATE_BASTION_VM_FILE_",
-      "sudo mv /tmp/_SSH_KEY_PUBLIC_BASTION_VM_FILE_ _NKP_BASTION_WORKING_DIR_/.ssh/_SSH_KEY_PUBLIC_BASTION_VM_FILE_",
-      "sudo chown -R _VM_USER_:_VM_USER_ _NKP_BASTION_WORKING_DIR_/.ssh",
-      "sudo chmod 600 _NKP_BASTION_WORKING_DIR_/.ssh/_SSH_KEY_PRIVATE_BASTION_VM_FILE_",
-      "sudo chmod 600 _NKP_BASTION_WORKING_DIR_/.ssh/authorized_keys",
-      "sudo -u _VM_USER_ bash -c 'ssh-keyscan github.com >> _NKP_BASTION_WORKING_DIR_/.ssh/known_hosts 2>/dev/null'",
+      "echo '--- BASHRC FOR ${var.vm_user} ---'",
+      "sudo -u ${var.vm_user} bash -c 'cat <<\"EOF\" >> /home/${var.vm_user}/.bashrc\n\nsource <(kubectl completion bash)\nalias k=kubectl\ncomplete -o default -F __start_kubectl k\n\nalias kx=\"kubectx\"\nalias kn=\"kubens\"\n\n_completion_loader kubectx 2>/dev/null\n_completion_loader kubens 2>/dev/null\ncomplete -F _kube_contexts kx 2>/dev/null\ncomplete -F _kube_namespaces kn 2>/dev/null\nEOF'",
+      "sudo chmod 700 /home/${var.vm_user}/.ssh",
+      "cat /tmp/${var.ssh_key_public_bastion_vm_file} | sudo -u ${var.vm_user} tee -a /home/${var.vm_user}/.ssh/authorized_keys > /dev/null",
+      "sudo mv /tmp/${var.ssh_key_private_bastion_vm_file} /home/${var.vm_user}/.ssh/${var.ssh_key_private_bastion_vm_file}",
+      "sudo mv /tmp/${var.ssh_key_public_bastion_vm_file} /home/${var.vm_user}/.ssh/${var.ssh_key_public_bastion_vm_file}",
+      "sudo chown -R ${var.vm_user}:${var.vm_user} /home/${var.vm_user}/.ssh",
+      "sudo chmod 600 /home/${var.vm_user}/.ssh/${var.ssh_key_private_bastion_vm_file}",
+      "sudo chmod 600 /home/${var.vm_user}/.ssh/authorized_keys",
+      "sudo -u ${var.vm_user} bash -c 'ssh-keyscan github.com >> /home/${var.vm_user}/.ssh/known_hosts 2>/dev/null'",
+
 
       "echo '--- INSTALLING CERTs INTO SYSTEM TRUST ---'",
       "sudo cp /tmp/harbor.crt /usr/local/share/ca-certificates/registry-server.crt",
@@ -379,10 +396,9 @@ build {
       "sudo update-ca-certificates",
 
       "echo '--- INSTALLING REGISTRY CERT INTO DOCKER TRUST ---'",
-      "sudo mkdir -p /etc/docker/certs.d/registry.ntnxlab.local",
-      "sudo cp /tmp/harbor.crt /etc/docker/certs.d/registry.ntnxlab.local/ca.crt",
-      "sudo chmod 644 /etc/docker/certs.d/registry.ntnxlab.local/ca.crt",
-      "sudo systemctl restart docker",
+      "sudo mkdir -p /etc/docker/certs.d/${var.private_registry_name}",
+      "sudo cp /tmp/harbor.crt /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
+      "sudo chmod 644 /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
 
       "echo '--- VERIFYING ---'",
       "ls -la /usr/local/bin/kubectl /usr/local/bin/k9s /usr/local/bin/nkp /usr/local/bin/kustomize",
@@ -401,7 +417,11 @@ build {
   }
 
   provisioner "file" {
-    sources     = ["../_TLS_KEY_PUBLIC_GITLAB_VM_PATH_/_TLS_KEY_PUBLIC_GITLAB_VM_FILE_", "../_TLS_KEY_PRIVATE_GITLAB_VM_PATH_/_TLS_KEY_PRIVATE_GITLAB_VM_FILE_", "../_TLS_KEY_PUBLIC_REGISTRY_VM_PATH_/_TLS_KEY_PUBLIC_REGISTRY_VM_FILE_"]
+    sources = [
+      "../${var.tls_key_public_gitlab_vm_path}/${var.tls_key_public_gitlab_vm_file}",
+      "../${var.tls_key_private_gitlab_vm_path}/${var.tls_key_private_gitlab_vm_file}",
+      "../${var.tls_key_public_registry_vm_path}/${var.tls_key_public_registry_vm_file}"
+    ]
     destination = "/tmp/"
   }
 
@@ -442,7 +462,7 @@ build {
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get update",
       "sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y -o Dpkg::Options::=\"--force-confdef\" -o Dpkg::Options::=\"--force-confold\" docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
 
-      "sudo usermod -aG docker _DOCKER_USER_",
+      "sudo usermod -aG docker ${var.vm_user}",
 
       "echo '--- INSTALLING KUBECTL & K9S ---'",
       "curl -fSL -o /usr/local/bin/kubectl https://dl.k8s.io/release/v1.31.0/bin/linux/amd64/kubectl",
@@ -490,9 +510,9 @@ build {
       "sudo update-ca-certificates",
 
       "echo '--- INSTALLING REGISTRY CERT INTO DOCKER TRUST ---'",
-      "sudo mkdir -p /etc/docker/certs.d/_PRIVATE_REGISTRY_NAME_",
-      "sudo cp /tmp/registry-server.crt /etc/docker/certs.d/_PRIVATE_REGISTRY_NAME_/ca.crt",
-      "sudo chmod 644 /etc/docker/certs.d/_PRIVATE_REGISTRY_NAME_/ca.crt",
+      "sudo mkdir -p /etc/docker/certs.d/${var.private_registry_name}",
+      "sudo cp /tmp/${var.tls_key_public_registry_vm_file} /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
+      "sudo chmod 644 /etc/docker/certs.d/${var.private_registry_name}/ca.crt",
       "sudo systemctl restart docker",
 
       "echo '--- ROOT PASSWORD LOCATION ---'",

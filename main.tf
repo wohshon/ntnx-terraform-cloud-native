@@ -8,6 +8,17 @@ data "nutanix_subnet" "primary" {
   subnet_name = var.subnet_name
 }
 
+locals {
+  vm_user_data = base64encode(templatefile("${path.module}/userdata.yaml.tftpl", {
+    vm_user                = var.bastion_user
+    docker_user            = var.docker_user
+    dockerio_token         = var.dockerio_token
+    dockerio_url           = var.dockerio_url
+    private_registry_user  = var.private_registry_user
+    private_registry_token = var.private_registry_token
+    private_registry_url   = var.private_registry_url
+  }))
+}
 
 # ######################### MODULES #########################
 module "project" {
@@ -64,7 +75,9 @@ module "bastion_vm" {
   subnet_id  = data.nutanix_subnet.primary.id
   image_id   = module.packer_build.bastion_image_id
   static_ip  = var.bastion_ip
-  user_data  = filebase64("${path.cwd}/userdata.yaml")
+  # REFACTOR
+  # user_data  = filebase64("${path.cwd}/userdata.yaml")
+  user_data = local.vm_user_data
   # project_id = module.project.project_id
   # we need to keep this out of the custom project else it cannot be unshared from the custom project
   project_id = null
@@ -78,7 +91,9 @@ module "registry_vm" {
   subnet_id  = data.nutanix_subnet.primary.id
   image_id   = module.packer_build.registry_image_id
   static_ip  = var.registry_ip
-  user_data  = filebase64("${path.cwd}/userdata.yaml")
+  # REFACTOR
+  # user_data  = filebase64("${path.cwd}/userdata.yaml")
+  user_data = local.vm_user_data
   # project_id = module.project.project_id
   # we need to keep this out of the custom project else it cannot be unshared from the custom project
   project_id = null
@@ -94,7 +109,9 @@ module "gitlab_vm" {
   subnet_id  = data.nutanix_subnet.primary.id
   image_id   = module.packer_build.gitlab_image_id
   static_ip  = var.gitlab_ip
-  user_data  = filebase64("${path.cwd}/userdata.yaml")
+  # REFACTOR
+  # user_data  = filebase64("${path.cwd}/userdata.yaml")
+  user_data = local.vm_user_data
   # project_id = module.project.project_id
   # we need to keep this out of the custom project else it cannot be unshared from the custom project
   project_id = null

@@ -9,10 +9,8 @@ autoinstall:
 
   identity:
     hostname: ubuntu-pro-bastion
-    username: _VM_USER_
-    # Linux SHA-512 crypt hash.
-    # openssl passwd -6 "YourNewPasswordHere"
-    password: "_VM_USER_PWD_HASH_"
+    username: ${vm_user}
+    password: "${vm_user_pwd_hash}"
 
   storage:
     layout:
@@ -20,14 +18,14 @@ autoinstall:
 
   ssh:
     install-server: true
-    allow-pw: _PACKER_USER_DATA_ALLOW_SSH_PW_AUTH_
+    allow-pw: ${allow_ssh_pw_auth}
     authorized-keys:
-      - "_SSH_PUBLIC_GENERIC_KEY_"
+      - "${ssh_public_key}"
 
   user-data:
-    ssh_pwauth: _PACKER_USER_DATA_ALLOW_SSH_PW_AUTH_
+    ssh_pwauth: ${allow_ssh_pw_auth}
 
   late-commands:
-    - curtin in-target -- sh -c "echo 'root:_PACKER_USER_DATA_ROOT_PASSWD_' | chpasswd"
-    - curtin in-target -- sh -c "echo '_VM_USER_ ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/_VM_USER_ && chmod 0440 /etc/sudoers.d/_VM_USER_"
+    - curtin in-target -- sh -c "echo 'root:${root_passwd}' | chpasswd"
+    - curtin in-target -- sh -c "echo '${vm_user} ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/${vm_user} && chmod 0440 /etc/sudoers.d/${vm_user}"
     - curtin in-target -- sh -c "if [ -f /etc/ssh/sshd_config.d/50-cloud-init.conf ]; then sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config.d/50-cloud-init.conf; fi"

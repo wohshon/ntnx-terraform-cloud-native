@@ -308,3 +308,10 @@ variable "vlan_names" {
   default = ["YOUR_VLAN_1", "YOUR_VLAN_2", "YOUR_VLAN_3"]
 }
 
+variable "docker_user" { type = string }
+variable "dockerio_token" {
+  type      = string
+  sensitive = true
+}
+variable "dockerio_url" { type = string }
+

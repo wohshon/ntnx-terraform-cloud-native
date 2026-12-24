@@ -1,0 +1,15 @@
+#cloud-config
+user-data:
+  timezone: Asia/Singapore
+
+users:
+  - name: ${vm_user}
+    groups: docker
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+
+runcmd:
+  - systemctl enable docker
+  - systemctl start docker
+  - su - ${vm_user} -c "echo '${dockerio_token}' | docker login ${dockerio_url} -u ${docker_user} --password-stdin"
+  - su - ${vm_user} -c "echo '${private_registry_token}' | docker login ${private_registry_url} -u ${private_registry_user} --password-stdin"

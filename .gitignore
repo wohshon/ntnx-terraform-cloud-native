@@ -13,25 +13,21 @@ keys/gitlab/ssh/**
 keys/registry/ssh/**
 plans/**
 
-# Variable and override files (including nested directories)
+# Generated variable and override files
 **/*.tfvars
 **/*.tfvars.json
 **/override.tf
 **/override.tf.json
 **/*_override.tf
 **/*_override.tf.json
-*.logs
-
-
-# Packer & userdata files
 packer-ubuntu-nutanix/settings.auto.pkrvars.hcl
-packer-ubuntu-nutanix/nutanix-ubuntu.pkr.hcl
-userdata.yaml
-packer-ubuntu-nutanix/http/user-data
+
+# Logs & traces
+*.log
+*.trace
+
+# Generated scripts & inventory
 ansible/hosts
 modules/ad_config/ad_setup.sh
 modules/nai/nai_prep.sh
 modules/nkp_setup/nkp_install.sh
-
-
-
