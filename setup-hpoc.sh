@@ -2,8 +2,8 @@
 set -e
 
 # load variables , commonly used ones are here except sensitive ones
-export PE_CLUSTER_NAME="PHX-POC300"
-export PRIMARY_SUBNET_PREFIX="10.38.72"
+export PE_CLUSTER_NAME="PHX-POC304"
+export PRIMARY_SUBNET_PREFIX="10.38.76"
 # run mgmt.sh?
 export INSTALL_NKP_MGMT_CLUSTER=true
 export DEPLOY_NAI=true
@@ -226,7 +226,7 @@ for FILE in "${TARGET_FILES[@]}"; do
             -e "s|_NKP_UBUNTU_IMAGE_NAME_|${NKP_UBUNTU_IMAGE_NAME}|g" \
             -e "s|_NKP_UBUNTU_IMAGE_DOWNLOAD_URL_PATH_|${NKP_UBUNTU_IMAGE_DOWNLOAD_URL_PATH}|g" \
             -e "s|_OS_DOWNLOAD_PATH_|${OS_DOWNLOAD_PATH}|g" \
-            -e "s|_NAI_BUNDLE_DIRECT_DOWNLOAD_URL_|${NAI_BUNDLE_DIRECT_DOWNLOAD_URL}|g" \
+            -e "s|_NAI_BUNDLE_DIRECT_DOWNLOAD_URL_|${NAI_BUNDLE_DIRECT_DOWNLOAD_URL//&/\\&}|g" \
             -e "s|_NAI_BUNDLE_DOWNLOAD_URL_|${NAI_BUNDLE_DOWNLOAD_URL}|g" \
             -e "s|_NAI_BUNDLE_NAME_|${NAI_BUNDLE_NAME}|g" \
             -e "s|_NAI_HELM_CHART_NAME_|${NAI_HELM_CHART_NAME}|g" \
