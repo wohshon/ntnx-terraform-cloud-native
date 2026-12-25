@@ -2,15 +2,15 @@
 set -e
 
 # load variables , commonly used ones are here except sensitive ones
-export PE_CLUSTER_NAME="PHX-POC304"
-export PRIMARY_SUBNET_PREFIX="10.38.76"
+export PE_CLUSTER_NAME="PHX-POC244"
+export PRIMARY_SUBNET_PREFIX="10.38.244"
 # run mgmt.sh?
 export INSTALL_NKP_MGMT_CLUSTER=true
 export DEPLOY_NAI=true
 export DEPLOY_GITLAB=true
 # clean up current state and workspace if true
 export DESTRUCTIVE_MODE=true
-export APPLY_TERRAFORM=false
+export APPLY_TERRAFORM=true
 source ./env/.sensitive.env
 source ./env/environment.env
 # variable for the vms like bastion etc
